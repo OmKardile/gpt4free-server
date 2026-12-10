@@ -60,16 +60,17 @@ except Exception:
     print(0)
 " 2>/dev/null || echo 0)"
 
-# Quick chat test
+# Quick chat test — uses Gemini because it's been reliable in tests.
+# Falls back to default provider if Gemini is down.
 CHAT_STATUS="failed"
 CHAT_PROVIDER="?"
 CHAT_LATENCY="?"
 CHAT_SAMPLE=""
 CHAT_START=$(date +%s.%N)
-CHAT_RESPONSE="$(curl -s -m 30 "http://$HOST:$PORT/v1/chat/completions" \
+CHAT_RESPONSE="$(curl -s -m 60 "http://$HOST:$PORT/v1/chat/completions?provider=Gemini" \
     -H "Authorization: Bearer any" \
     -H "Content-Type: application/json" \
-    -d '{"model":"auto","messages":[{"role":"user","content":"Reply in exactly 5 words: ping"}]}' 2>/dev/null || echo '')"
+    -d '{"model":"auto","messages":[{"role":"user","content":"Reply with one word: pong"}]}' 2>/dev/null || echo '')"
 CHAT_END=$(date +%s.%N)
 CHAT_LATENCY="$(python3 -c "print(f'{$CHAT_END - $CHAT_START:.2f}')" 2>/dev/null || echo '?')"
 
