@@ -1,0 +1,30 @@
+# Secrets — never commit
+.git-credentials
+*.token
+.env
+.env.*
+
+# Runtime artifacts
+scripts/g4f.pid
+scripts/g4f.log
+scripts/g4f.err
+scripts/__pycache__/
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated images (kept locally, regenerated on demand)
+download/generated/
+
+# Skills are sandbox-internal, not part of this repo
+skills/
+
+# Uploads are user-provided, not part of this repo
+upload/
+
+# OS / editor
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
