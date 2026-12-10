@@ -21,17 +21,17 @@ any OpenAI-compatible client can target.
 > job running in the sandbox. Latest snapshot is shown below.
 
 <!-- STATUS:BEGIN -->
-2026-12-10 12:41:20 UTC | server: up (pid 1169, elapsed 08:07) | port: 8080
+2026-12-10 12:43:49 UTC | server: up (pid 1169, elapsed 10:36) | port: 8080
 
 | Metric                | Value                                       |
 | --------------------- | ------------------------------------------- |
-| Server process        | up (pid 1169, elapsed 08:07)                                |
+| Server process        | up (pid 1169, elapsed 10:36)                                |
 | Port                  | 8080                                       |
 | Models available      | 195                               |
-| Chat endpoint         | failed                                |
-| Active provider       | ?                              |
-| Last chat latency     | 30.01s                            |
-| Last chat response    | `(error)`                            |
+| Chat endpoint         | ok                                |
+| Active provider       | Gemini                              |
+| Last chat latency     | 8.28s                            |
+| Last chat response    | `Pong`                            |
 | Providers installed   | 95                            |
 | Status check schedule | every 10 minutes (cron)                     |
 | Sandbox internal host | `c-6b19a350-1463cd94-690a3b86c4fa` (`21.0.2.130`)  |
