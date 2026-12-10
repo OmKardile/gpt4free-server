@@ -21,7 +21,28 @@ any OpenAI-compatible client can target.
 > job running in the sandbox. Latest snapshot is shown below.
 
 <!-- STATUS:BEGIN -->
-**Status:** not yet reported
+2026-12-10 12:41:20 UTC | server: up (pid 1169, elapsed 08:07) | port: 8080
+
+| Metric                | Value                                       |
+| --------------------- | ------------------------------------------- |
+| Server process        | up (pid 1169, elapsed 08:07)                                |
+| Port                  | 8080                                       |
+| Models available      | 195                               |
+| Chat endpoint         | failed                                |
+| Active provider       | ?                              |
+| Last chat latency     | 30.01s                            |
+| Last chat response    | `(error)`                            |
+| Providers installed   | 95                            |
+| Status check schedule | every 10 minutes (cron)                     |
+| Sandbox internal host | `c-6b19a350-1463cd94-690a3b86c4fa` (`21.0.2.130`)  |
+| API base URL          | `http://<sandbox-host>:8080/v1`              |
+| Auth header           | `Authorization: Bearer any`                   |
+
+> The cron job inside the sandbox runs this script every 10 minutes,
+> updates this section, commits the change, and pushes to GitHub. If
+> the section below shows a stale timestamp, the sandbox was recycled
+> and the cron job hasn't re-run yet — re-run `bash scripts/serve.sh start`
+> from a sandbox shell to restart the server.
 <!-- STATUS:END -->
 
 ---
