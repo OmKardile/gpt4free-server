@@ -121,15 +121,16 @@ STATUS_BLOCK="$NOW | server: $PID_DISPLAY | port: $PORT
 | Last chat latency     | ${CHAT_LATENCY}s                            |
 | Last chat response    | \`${CHAT_SAMPLE}\`                            |
 | Providers installed   | $PROVIDERS_TESTED                            |
-| Status check schedule | every 10 minutes (cron)                     |
+| Status check schedule | every 8 hours (cron)                     |
 | Sandbox internal host | \`c-6b19a350-1463cd94-690a3b86c4fa\` (\`21.0.2.130\`)  |
 | API base URL          | \`http://<sandbox-host>:$PORT/v1\`              |
 | Auth header           | \`Authorization: Bearer any\`                   |
 
-> The cron job inside the sandbox runs this script every 10 minutes,
-> updates this section, commits the change, and pushes to GitHub. If
-> the section below shows a stale timestamp, the sandbox was recycled
-> and the cron job hasn't re-run yet — re-run \`bash scripts/serve.sh start\`
+> The cron job inside the sandbox runs this script every 8 hours
+> (platform limit: 3 agent runs per day), updates this section,
+> commits the change, and pushes to GitHub. If the section below
+> shows a stale timestamp, the sandbox was recycled and the cron job
+> hasn't re-run yet — re-run \`bash scripts/serve.sh start\`
 > from a sandbox shell to restart the server."
 
 # ------------------------------------------------------------------

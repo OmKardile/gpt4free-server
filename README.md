@@ -17,8 +17,9 @@ any OpenAI-compatible client can target.
 
 ## Live Server Status
 
-> This section is updated automatically every 10 minutes by a cron
-> job running in the sandbox. Latest snapshot is shown below.
+> This section is updated automatically every 8 hours by a cron
+> job running in the sandbox (platform limits agent cron runs to 3
+> per day). Latest snapshot is shown below.
 
 <!-- STATUS:BEGIN -->
 2026-12-10 12:43:49 UTC | server: up (pid 1169, elapsed 10:36) | port: 8080

@@ -197,8 +197,8 @@ bash scripts/serve.sh start
 ```
 
 The bundled cron job (configured in this sandbox) re-runs the status
-check every 10 minutes and also tries to restart the server if it's
-down — see [CONFIGURATION.md](CONFIGURATION.md).
+check every 8 hours (platform limit: 3 agent runs per day) and also
+tries to restart the server if it's down.
 
 ---
 
