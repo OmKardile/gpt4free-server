@@ -8,3 +8,23 @@ To https://github.com/OmKardile/gpt4free-server.git
 To https://github.com/OmKardile/gpt4free-server.git
    8e1adc6..4b40cde  main -> main
 [2026-12-10 12:44:00 UTC] Done.
+[2026-12-10 19:29:07 UTC] Server not responding — starting it...
+Starting g4f API server on 0.0.0.0:8080 ...
+  default provider: DuckDuckGo
+Started (pid 1179). Logs: /home/z/my-project/scripts/g4f.log
+Waiting for /v1/models ................................. TIMEOUT
+Last log lines:
+--- stderr ---
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+ModuleNotFoundError: No module named 'g4f'
+[2026-12-10 19:29:41 UTC] Updating README status section...
+[2026-12-10 19:29:41 UTC] Committing + pushing to GitHub...
+To https://github.com/OmKardile/gpt4free-server.git
+   d62f7ff..9dab81a  main -> main
+[2026-12-10 19:29:42 UTC] Done.
+[2026-12-10 19:30:46 UTC] Updating README status section...
+[2026-12-10 19:30:46 UTC] Committing + pushing to GitHub...
+To https://github.com/OmKardile/gpt4free-server.git
+   9dab81a..73b09d1  main -> main
+[2026-12-10 19:30:48 UTC] Done.
