@@ -22,27 +22,28 @@ any OpenAI-compatible client can target.
 > per day). Latest snapshot is shown below.
 
 <!-- STATUS:BEGIN -->
-2026-12-10 12:43:49 UTC | server: up (pid 1169, elapsed 10:36) | port: 8080
+2026-12-10 19:29:41 UTC | server: down | port: 8080
 
 | Metric                | Value                                       |
 | --------------------- | ------------------------------------------- |
-| Server process        | up (pid 1169, elapsed 10:36)                                |
+| Server process        | down                                |
 | Port                  | 8080                                       |
-| Models available      | 195                               |
-| Chat endpoint         | ok                                |
-| Active provider       | Gemini                              |
-| Last chat latency     | 8.28s                            |
-| Last chat response    | `Pong`                            |
-| Providers installed   | 95                            |
-| Status check schedule | every 10 minutes (cron)                     |
+| Models available      | 0                               |
+| Chat endpoint         | failed                                |
+| Active provider       | ?                              |
+| Last chat latency     | 0.01s                            |
+| Last chat response    | `(error)`                            |
+| Providers installed   | ?                            |
+| Status check schedule | every 8 hours (cron)                     |
 | Sandbox internal host | `c-6b19a350-1463cd94-690a3b86c4fa` (`21.0.2.130`)  |
 | API base URL          | `http://<sandbox-host>:8080/v1`              |
 | Auth header           | `Authorization: Bearer any`                   |
 
-> The cron job inside the sandbox runs this script every 10 minutes,
-> updates this section, commits the change, and pushes to GitHub. If
-> the section below shows a stale timestamp, the sandbox was recycled
-> and the cron job hasn't re-run yet — re-run `bash scripts/serve.sh start`
+> The cron job inside the sandbox runs this script every 8 hours
+> (platform limit: 3 agent runs per day), updates this section,
+> commits the change, and pushes to GitHub. If the section below
+> shows a stale timestamp, the sandbox was recycled and the cron job
+> hasn't re-run yet — re-run `bash scripts/serve.sh start`
 > from a sandbox shell to restart the server.
 <!-- STATUS:END -->
 
