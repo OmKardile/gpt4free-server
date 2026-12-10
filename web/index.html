@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A chat and image UI for the gpt4free-server OpenAI-compatible API. Connect to any g4f deployment, switch providers, stream responses, generate images.">
+  <title>g4f Studio — Chat & Image UI for gpt4free-server</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>%F0%9F%9A%80</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- =============== TOP NAV =============== -->
+<header class="topbar">
+  <div class="topbar-left">
+    <button id="sidebar-toggle" class="icon-btn" aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 12h18M3 6h18M3 18h18"/>
+      </svg>
+    </button>
+    <a class="brand" href="#" aria-label="g4f Studio home">
+      <span class="brand-logo">g4f</span>
+      <span class="brand-name">Studio</span>
+    </a>
+    <span id="connection-pill" class="pill pill-unknown" title="API connection status">
+      <span class="pill-dot"></span>
+      <span class="pill-text">checking…</span>
+    </span>
+  </div>
+  <nav class="topbar-tabs">
+    <button class="tab active" data-tab="chat" title="Chat completions (Ctrl+1)">Chat</button>
+    <button class="tab" data-tab="images" title="Image generation (Ctrl+2)">Images</button>
+    <button class="tab" data-tab="providers" title="Providers and models (Ctrl+3)">Providers</button>
+    <button class="tab" data-tab="docs" title="Documentation (Ctrl+4)">Docs</button>
+  </nav>
+  <div class="topbar-right">
+    <button id="help-btn" class="icon-btn" aria-label="Help and tour" title="Help and guided tour (?)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+    </button>
+    <button id="theme-toggle" class="icon-btn" aria-label="Toggle theme" title="Toggle light/dark theme">
+      <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+      </svg>
+      <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+    <button id="settings-btn" class="icon-btn" aria-label="Settings" title="Settings (Ctrl+,)">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- =============== SIDEBAR =============== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button id="new-chat-btn" class="btn btn-primary btn-block" title="Start a new chat (Ctrl+Shift+N)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        New chat
+      </button>
+    </div>
+    <div class="sidebar-search">
+      <input type="search" id="chat-search" placeholder="Search chats…" aria-label="Search chats">
+    </div>
+    <nav class="chat-list" id="chat-list" aria-label="Chat history">
+      <div class="empty-state-mini">No chats yet. Click <strong>New chat</strong> to start.</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="model-badge" id="sidebar-model-badge" title="Current model and provider">
+        <span class="badge-label">Model</span>
+        <span class="badge-value" id="sidebar-model">auto</span>
+        <span class="badge-sep">·</span>
+        <span class="badge-label">Provider</span>
+        <span class="badge-value" id="sidebar-provider">DuckDuckGo</span>
+      </div>
+      <a class="sidebar-link" href="https://github.com/OmKardile/gpt4free-server" target="_blank" rel="noopener">
+        GitHub repo ↗
+      </a>
+    </div>
+  </aside>
+
+  <!-- =============== MAIN AREA =============== -->
+  <section class="content" id="content">
+
+    <!-- ---------- CHAT TAB ---------- -->
+    <div class="tab-panel active" data-panel="chat">
+      <div class="chat-toolbar">
+        <div class="chat-toolbar-left">
+          <select id="model-select" class="select" title="Model"></select>
+          <select id="provider-select" class="select" title="Provider"></select>
+          <label class="toggle" title="Stream tokens as the model produces them">
+            <input type="checkbox" id="stream-toggle" checked>
+            <span class="toggle-slider"></span>
+            <span>Stream</span>
+          </label>
+        </div>
+        <div class="chat-toolbar-right">
+          <button id="clear-chat-btn" class="btn btn-ghost" title="Clear current chat">
+            Clear
+          </button>
+          <button id="regenerate-btn" class="btn btn-ghost" title="Regenerate the last response" disabled>
+            Regenerate
+          </button>
+        </div>
+      </div>
+
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="chat-empty" id="chat-empty">
+          <h2>g4f Studio</h2>
+          <p>Chat with 184+ models from DuckDuckGo, Gemini, Perplexity, Pollinations, and more — all behind one OpenAI-compatible API.</p>
+          <div class="example-prompts" id="example-prompts">
+            <button class="example-prompt" data-prompt="Explain how HTTP streaming works in 3 sentences.">
+              <span class="example-icon">📡</span>
+              Explain HTTP streaming
+            </button>
+            <button class="example-prompt" data-prompt="Write a Python one-liner that sums the squares of the first 10 natural numbers.">
+              <span class="example-icon">🐍</span>
+              Python one-liner
+            </button>
+            <button class="example-prompt" data-prompt="Give me 5 creative names for a coffee shop that serves only decaf.">
+              <span class="example-icon">☕</span>
+              Coffee shop names
+            </button>
+            <button class="example-prompt" data-prompt="What's the difference between TCP and UDP? Use a table.">
+              <span class="example-icon">🌐</span>
+              TCP vs UDP table
+            </button>
+            <button class="example-prompt" data-prompt="Write a haiku about Linux kernel modules.">
+              <span class="example-icon">🐧</span>
+              Linux haiku
+            </button>
+            <button class="example-prompt" data-prompt="Show me a curl example for an OpenAI-compatible chat completion.">
+              <span class="example-icon">⚙️</span>
+              curl chat example
+            </button>
+          </div>
+        </div>
+        <div class="messages" id="messages" role="log" aria-live="polite"></div>
+      </div>
+
+      <div class="composer">
+        <div class="composer-input-wrap">
+          <textarea id="composer-input" rows="1" placeholder="Send a message…  (Enter to send, Shift+Enter for newline)" aria-label="Message input"></textarea>
+          <button id="send-btn" class="btn btn-primary send-btn" title="Send (Enter)" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+          </button>
+          <button id="stop-btn" class="btn btn-danger send-btn" title="Stop streaming" style="display:none">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12"/>
+            </svg>
+          </button>
+        </div>
+        <div class="composer-meta">
+          <span id="composer-status">Ready</span>
+          <span class="composer-hint">Powered by <a href="https://github.com/xtekky/gpt4free" target="_blank" rel="noopener">gpt4free</a></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- IMAGES TAB ---------- -->
+    <div class="tab-panel" data-panel="images">
+      <div class="page-header">
+        <h2>Image generation</h2>
+        <p>Generate images with Flux, SDXL Turbo, and more — all via the g4f API.</p>
+      </div>
+      <div class="image-layout">
+        <div class="image-form">
+          <label class="form-label">Prompt
+            <textarea id="image-prompt" rows="4" placeholder="a white siamese cat sitting on a windowsill, soft morning light, photorealistic"></textarea>
+          </label>
+          <div class="form-row">
+            <label class="form-label">Model
+              <select id="image-model" class="select">
+                <option value="flux">flux (default, high quality)</option>
+                <option value="turbo">turbo (fast, lower quality)</option>
+                <option value="gptimage">gptimage</option>
+                <option value="sdxl-turbo">sdxl-turbo</option>
+                <option value="sd-3.5-large">sd-3.5-large</option>
+                <option value="dall-e-3">dall-e-3</option>
+                <option value="flux-pro">flux-pro</option>
+                <option value="flux-kontext">flux-kontext</option>
+              </select>
+            </label>
+            <label class="form-label">Aspect
+              <select id="image-aspect" class="select">
+                <option value="1:1">1:1 — square</option>
+                <option value="16:9">16:9 — landscape</option>
+                <option value="9:16">9:16 — portrait</option>
+                <option value="4:3">4:3 — classic</option>
+                <option value="3:2">3:2 — photo</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Response format
+              <select id="image-format" class="select">
+                <option value="b64_json">b64_json (download to disk)</option>
+                <option value="url">url (return remote URL)</option>
+              </select>
+            </label>
+            <label class="form-label">Count
+              <input id="image-count" type="number" min="1" max="4" value="1" class="input">
+            </label>
+          </div>
+          <button id="generate-image-btn" class="btn btn-primary btn-block">
+            <span class="btn-label">Generate image</span>
+            <span class="btn-spinner" style="display:none"></span>
+          </button>
+          <p class="form-hint" id="image-hint">
+            Free tier: ~1 image per 45 seconds per IP. Generation may take 5-30 seconds.
+          </p>
+        </div>
+        <div class="image-results" id="image-results">
+          <div class="image-empty">
+            <span class="image-empty-icon">🎨</span>
+            <p>Generated images will appear here.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- PROVIDERS TAB ---------- -->
+    <div class="tab-panel" data-panel="providers">
+      <div class="page-header">
+        <h2>Providers & models</h2>
+        <p>Live list of providers and models exposed by your g4f server.</p>
+      </div>
+      <div class="providers-toolbar">
+        <input type="search" id="provider-search" placeholder="Filter models…" class="input">
+        <button id="refresh-providers-btn" class="btn btn-ghost" title="Reload from /v1/models">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/>
+          </svg>
+          Refresh
+        </button>
+      </div>
+      <div class="providers-grid" id="providers-grid">
+        <div class="providers-loading">Loading…</div>
+      </div>
+    </div>
+
+    <!-- ---------- DOCS TAB ---------- -->
+    <div class="tab-panel" data-panel="docs">
+      <div class="page-header">
+        <h2>Documentation</h2>
+        <p>Guides, references, and code examples for the g4f API.</p>
+      </div>
+      <div class="docs-grid">
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/QUICKSTART.md" target="_blank" rel="noopener">
+          <span class="doc-icon">⚡</span>
+          <span class="doc-title">Quickstart</span>
+          <span class="doc-desc">Get running in 60 seconds.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/USAGE.md" target="_blank" rel="noopener">
+          <span class="doc-icon">📘</span>
+          <span class="doc-title">Usage guide</span>
+          <span class="doc-desc">Full Python API for the g4f client.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/API_REFERENCE.md" target="_blank" rel="noopener">
+          <span class="doc-icon">📡</span>
+          <span class="doc-title">API reference</span>
+          <span class="doc-desc">Every endpoint, every parameter.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/PROVIDERS.md" target="_blank" rel="noopener">
+          <span class="doc-icon">🔌</span>
+          <span class="doc-title">Providers</span>
+          <span class="doc-desc">All 95 providers, which to pick.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/EXAMPLES.md" target="_blank" rel="noopener">
+          <span class="doc-icon">💻</span>
+          <span class="doc-title">Examples</span>
+          <span class="doc-desc">curl, Python, JS, LangChain.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/STREAMING.md" target="_blank" rel="noopener">
+          <span class="doc-icon">🎬</span>
+          <span class="doc-title">Streaming</span>
+          <span class="doc-desc">SSE streaming deep-dive.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/IMAGES.md" target="_blank" rel="noopener">
+          <span class="doc-icon">🎨</span>
+          <span class="doc-title">Images</span>
+          <span class="doc-desc">Image generation guide.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/DEPLOYMENT.md" target="_blank" rel="noopener">
+          <span class="doc-icon">🚀</span>
+          <span class="doc-title">Deployment</span>
+          <span class="doc-desc">Docker, systemd, nohup.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/REMOTE_ACCESS.md" target="_blank" rel="noopener">
+          <span class="doc-icon">🌍</span>
+          <span class="doc-title">Remote access</span>
+          <span class="doc-desc">ngrok, Cloudflare, tailscale.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/CONFIGURATION.md" target="_blank" rel="noopener">
+          <span class="doc-icon">⚙️</span>
+          <span class="doc-title">Configuration</span>
+          <span class="doc-desc">Env vars, AppConfig, overrides.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/TROUBLESHOOTING.md" target="_blank" rel="noopener">
+          <span class="doc-icon">🛠</span>
+          <span class="doc-title">Troubleshooting</span>
+          <span class="doc-desc">Common errors and fixes.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/SECURITY.md" target="_blank" rel="noopener">
+          <span class="doc-icon">🔒</span>
+          <span class="doc-title">Security</span>
+          <span class="doc-desc">Auth, rate limits, hardening.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/ARCHITECTURE.md" target="_blank" rel="noopener">
+          <span class="doc-icon">🏗</span>
+          <span class="doc-title">Architecture</span>
+          <span class="doc-desc">How g4f works internally.</span>
+        </a>
+        <a class="doc-card" href="https://github.com/OmKardile/gpt4free-server/blob/main/download/docs/INSTALL.md" target="_blank" rel="noopener">
+          <span class="doc-icon">📦</span>
+          <span class="doc-title">Install</span>
+          <span class="doc-desc">Requirements, dependencies.</span>
+        </a>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<!-- =============== SETTINGS MODAL =============== -->
+<div class="modal-overlay" id="settings-modal" hidden>
+  <div class="modal" role="dialog" aria-labelledby="settings-title" aria-modal="true">
+    <div class="modal-header">
+      <h2 id="settings-title">Settings</h2>
+      <button class="icon-btn" data-close-modal="settings-modal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <section class="settings-section">
+        <h3>API connection</h3>
+        <label class="form-label">Base URL
+          <input id="settings-base-url" type="url" class="input" placeholder="http://localhost:8080/v1">
+          <span class="form-help">The g4f API server's <code>/v1</code> endpoint. Default points at the sandbox server.</span>
+        </label>
+        <label class="form-label">API key
+          <input id="settings-api-key" type="password" class="input" placeholder="any (default)">
+          <span class="form-help">Any non-empty string works unless <code>G4F_API_KEY</code> is set on the server.</span>
+        </label>
+        <div class="form-row">
+          <button id="test-connection-btn" class="btn btn-secondary">Test connection</button>
+          <span id="connection-test-result" class="connection-result"></span>
+        </div>
+      </section>
+
+      <section class="settings-section">
+        <h3>Default model & provider</h3>
+        <label class="form-label">Default model
+          <input id="settings-default-model" type="text" class="input" placeholder="auto" value="auto">
+        </label>
+        <label class="form-label">Default provider
+          <select id="settings-default-provider" class="select">
+            <option value="">(server default / auto)</option>
+            <option value="DuckDuckGo">DuckDuckGo (no auth, default)</option>
+            <option value="Gemini">Gemini (no auth, high quality)</option>
+            <option value="Perplexity">Perplexity (no auth, factual)</option>
+            <option value="Pollinations">Pollinations (no auth, fast)</option>
+            <option value="Yqcloud">Yqcloud (no auth, fast)</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="settings-section">
+        <h3>Chat behaviour</h3>
+        <label class="form-label">System prompt
+          <textarea id="settings-system-prompt" rows="3" class="input" placeholder="You are a helpful assistant."></textarea>
+        </label>
+        <div class="form-row">
+          <label class="form-label">Temperature
+            <input id="settings-temperature" type="number" min="0" max="2" step="0.1" value="0.7" class="input">
+          </label>
+          <label class="form-label">Max tokens
+            <input id="settings-max-tokens" type="number" min="1" max="32768" value="2048" class="input">
+          </label>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="settings-stream" checked>
+          <span class="toggle-slider"></span>
+          <span>Stream tokens (recommended)</span>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="settings-save-history" checked>
+          <span class="toggle-slider"></span>
+          <span>Save chat history in this browser</span>
+        </label>
+      </section>
+
+      <section class="settings-section">
+        <h3>Theme</h3>
+        <div class="theme-switcher">
+          <button class="theme-btn" data-theme-set="dark">🌙 Dark</button>
+          <button class="theme-btn" data-theme-set="light">☀️ Light</button>
+          <button class="theme-btn" data-theme-set="system">💻 System</button>
+        </div>
+      </section>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" data-close-modal="settings-modal">Cancel</button>
+      <button id="save-settings-btn" class="btn btn-primary">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============== HELP / TOUR MODAL =============== -->
+<div class="modal-overlay" id="help-modal" hidden>
+  <div class="modal" role="dialog" aria-labelledby="help-title" aria-modal="true">
+    <div class="modal-header">
+      <h2 id="help-title">Welcome to g4f Studio</h2>
+      <button class="icon-btn" data-close-modal="help-modal" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body">
+      <ol class="tour-steps">
+        <li>
+          <span class="step-num">1</span>
+          <div>
+            <strong>Connect to your g4f server</strong>
+            <p>By default, this UI points at <code>http://localhost:8080/v1</code>. Open <strong>Settings</strong> (⚙️) to change the Base URL or API key — useful when your g4f server runs on a different host or behind a tunnel.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>Pick a model and provider</strong>
+            <p>Use the dropdowns at the top of the Chat tab. <strong>auto</strong> lets g4f pick; pinning a provider (e.g. <code>Gemini</code>) is more reliable. No-auth providers work out of the box — see <a href="#providers" data-tour-tab="providers">Providers</a>.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>Send a message</strong>
+            <p>Type in the composer at the bottom. Press <kbd>Enter</kbd> to send, <kbd>Shift+Enter</kbd> for a newline. With streaming on, tokens appear as the model produces them.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div>
+            <strong>Generate images</strong>
+            <p>Switch to <strong>Images</strong> (Ctrl+2). Enter a prompt, pick Flux or SDXL, click generate. Free tier: ~1 image per 45 seconds.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">5</span>
+          <div>
+            <strong>Browse docs and code examples</strong>
+            <p>The <strong>Docs</strong> tab has 14 guides — quickstart, API reference, streaming, deployment, security, and more.</p>
+          </div>
+        </li>
+      </ol>
+      <h3>Keyboard shortcuts</h3>
+      <ul class="kb-shortcuts">
+        <li><kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>4</kbd> — switch tabs</li>
+        <li><kbd>Ctrl</kbd>+<kbd>B</kbd> — toggle sidebar</li>
+        <li><kbd>Ctrl</kbd>+<kbd>,</kbd> — open settings</li>
+        <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd> — new chat</li>
+        <li><kbd>Enter</kbd> — send message</li>
+        <li><kbd>Shift</kbd>+<kbd>Enter</kbd> — newline</li>
+        <li><kbd>Esc</kbd> — close modal</li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <label class="toggle" id="dont-show-tour">
+        <input type="checkbox">
+        <span class="toggle-slider"></span>
+        <span>Don't show on next visit</span>
+      </label>
+      <button class="btn btn-primary" data-close-modal="help-modal">Got it</button>
+    </div>
+  </div>
+</div>
+
+<!-- =============== TOOLTIP =============== -->
+<div id="tooltip" class="tooltip" hidden></div>
+
+<!-- =============== TOAST =============== -->
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<script src="js/api.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/guidance.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/images.js"></script>
+<script src="js/providers.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
