@@ -8,9 +8,14 @@
    ============================================================ */
 
 const g4fAPI = (() => {
-  // Default base URL — points at the sandbox's running g4f server.
-  // Users can override in Settings. Stored in localStorage.
-  const DEFAULT_BASE_URL = 'http://localhost:8080/v1';
+  // Default base URL — relative path so the SPA talks to the SAME origin
+  // it's served from. The web server (scripts/serve_web.py) proxies /v1/*
+  // to the g4f API at http://127.0.0.1:8080/v1 inside the sandbox.
+  // This works whether the SPA is opened via http://localhost:3000/ or a
+  // public preview URL — no CORS issues, no localhost mismatch.
+  // Users can still override this in Settings (e.g. http://localhost:8080/v1
+  // for direct LAN access). Stored in localStorage.
+  const DEFAULT_BASE_URL = '/v1';
   const DEFAULT_API_KEY   = 'any';
 
   function getBaseUrl() {
