@@ -28,3 +28,4 @@ upload/
 *.swo
 .vscode/
 .idea/
+.zcode-site/
