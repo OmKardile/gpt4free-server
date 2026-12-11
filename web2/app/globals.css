@@ -1,0 +1,943 @@
+/* app/globals.css — the foundation for the g4f Studio specimen book. */
+
+@import './tokens.css';
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  max-width: 100vw;
+  overflow-x: hidden;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: var(--t-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html {
+  scroll-behavior: auto; /* Lenis owns smooth scroll, if enabled */
+}
+
+body {
+  min-height: 100svh;
+  font-feature-settings: 'ss01', 'kern';
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img, svg { display: block; max-width: 100%; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+input, textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+/* Skip link (a11y) */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 0;
+  padding: 0.6rem 1rem;
+  background: var(--ink);
+  color: var(--ground);
+  z-index: 9999;
+  font-size: var(--t-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.skip-link:focus {
+  top: 0;
+}
+
+/* ----- Four-corner frame -----
+   The frame is fixed at the four corners of the viewport. To keep its tiny
+   labels readable when page content scrolls under them, each label gets a
+   soft paper-colored shadow (a scrim) the same color as the ground. This
+   is honest: the page is paper, the labels are ink on paper, and the scrim
+   keeps the ink legible against any content that scrolls past. */
+.frame {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-frame);
+  pointer-events: none;
+  padding: var(--gutter);
+  display: grid;
+  grid-template-areas:
+    'tl tr'
+    'bl br';
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.frame > * { pointer-events: auto; }
+.frame__tl,
+.frame__tr,
+.frame__bl,
+.frame__br {
+  /* paper-colored text-shadow as a scrim */
+  text-shadow: 0 0 0.4em var(--ground), 0 0 0.4em var(--ground), 0 0 0.4em var(--ground);
+}
+.frame__tl { grid-area: tl; align-self: start; }
+.frame__tr { grid-area: tr; align-self: start; justify-self: end; }
+.frame__bl {
+  grid-area: bl;
+  align-self: end;
+  /* Paper-colored chip so the specimen number never visually collides with
+     page content that scrolls under it (e.g. catalog cards). */
+  background: var(--ground);
+  padding: 0.2em 0.4em;
+  margin: -0.2em -0.4em;
+}
+.frame__br {
+  grid-area: br;
+  align-self: end;
+  justify-self: end;
+  background: var(--ground);
+  padding: 0.2em 0.4em;
+  margin: -0.2em -0.4em;
+}
+/* On the studio page, the bottom corner row is hidden — the studio has its
+   own status indicator ("spec. <model> · <foundry>") in the studio header,
+   and the composer needs the full bottom of the viewport. */
+.frame--studio .frame__bl,
+.frame--studio .frame__br { display: none; }
+.frame__name {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: var(--t-s);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+.frame__name a { color: inherit; }
+.frame__nav {
+  display: flex;
+  gap: 1.5rem;
+  font-family: var(--f-mono);
+}
+.frame__nav a {
+  position: relative;
+  background: linear-gradient(currentColor 0 0) left bottom / 0% 1px no-repeat;
+  transition: background-size 0.45s var(--ease-soft);
+}
+.frame__nav a:hover,
+.frame__nav a:focus-visible,
+.frame__nav a[aria-current='page'] {
+  background-size: 100% 1px;
+}
+.frame__num {
+  font-family: var(--f-mono);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.frame__meta {
+  font-family: var(--f-mono);
+  color: var(--muted);
+}
+
+/* Frame steps aside when scrolling down (so it never collides with content).
+   Both top and bottom rows slide out of view: top goes up, bottom goes down.
+   They return when the user scrolls back up. 600% of own height is enough
+   to fully clear the viewport regardless of font size. */
+html.frame-away .frame__tl,
+html.frame-away .frame__tr {
+  translate: 0 -600%;
+  transition: translate 0.5s var(--ease-soft);
+}
+html.frame-away .frame__bl,
+html.frame-away .frame__br {
+  translate: 0 600%;
+  transition: translate 0.5s var(--ease-soft);
+}
+
+/* ----- Specimen number (corner driver / idle) ----- */
+.specimen-no {
+  font-family: var(--f-mono);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ----- Page layout ----- */
+.page {
+  min-height: 100svh;
+  padding: 0 var(--gutter);
+  /* Reserve a safe zone at the bottom so the fixed corner frame's
+     bottom row (specimen number / MIT · 2026) never collides with
+     page content. The frame sits ~3-4rem from the edge with a gutter. */
+  padding-bottom: calc(var(--gutter) + 3rem);
+}
+.section {
+  padding-block: var(--section-pad);
+  position: relative;
+}
+.section--tight { padding-block: clamp(2.5rem, 5vw, 4rem); }
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ----- Hero ----- */
+.hero {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-content: center;
+  padding-block: var(--section-pad);
+  position: relative;
+}
+.hero__display {
+  grid-column: 1 / -1;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: var(--t-mega);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  margin: 0 0 0 -0.06em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.hero__display .accent {
+  color: var(--accent);
+  font-style: italic;
+  font-weight: 400;
+}
+.hero__sub {
+  grid-column: 1 / span 6;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  font-size: var(--t-m);
+  line-height: 1.45;
+  color: var(--ink);
+  max-width: 38rem;
+}
+.hero__sub .label {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 0.6rem;
+}
+.hero__cta {
+  grid-column: 8 / -1;
+  align-self: end;
+  justify-self: end;
+  margin-top: 2rem;
+  /* Align to the same baseline as the hero__sub bottom, so the CTA sits
+     on the same horizontal line as the last line of the subtitle. */
+  padding-bottom: 0.2em;
+}
+
+/* ----- Button (ink-spread fill) ----- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.9em 1.5em;
+  font-family: var(--f-mono);
+  font-size: var(--t-s);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--ground);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.4s var(--ease-soft);
+}
+.btn__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  clip-path: circle(0% at 50% 50%);
+  z-index: -1;
+  transition: clip-path 0.5s var(--ease-soft);
+}
+@media (hover: hover) {
+  .btn:hover .btn__fill { clip-path: circle(150% at 50% 50%); }
+  .btn:hover { color: var(--ground); }
+}
+.btn:active .btn__fill { clip-path: circle(150% at 50% 50%); }
+.btn:active { color: var(--ground); }
+.btn:focus-visible .btn__fill { clip-path: circle(150% at 50% 50%); }
+.btn:focus-visible { color: var(--ground); }
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+}
+.btn--ghost .btn__fill { background: var(--ink); }
+@media (hover: hover) {
+  .btn--ghost:hover { color: var(--ground); }
+}
+
+/* ----- Statement section ----- */
+.statement {
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: var(--t-l);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  max-width: 22em;
+  text-wrap: balance;
+}
+.statement .accent { color: var(--accent); }
+
+/* ----- Specimen index (the model list) ----- */
+.index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.index__row {
+  display: grid;
+  grid-template-columns: 4rem 6fr 3fr 1fr;
+  align-items: baseline;
+  padding: clamp(1.2rem, 2vw, 1.8rem) 0;
+  border-bottom: 1px solid var(--line);
+  position: relative;
+  cursor: pointer;
+  transition: padding-left 0.45s var(--ease-soft);
+}
+@media (hover: hover) {
+  .index__row:hover { padding-left: 1.2rem; }
+  .index__row:hover .index__title { color: var(--accent); }
+}
+.index__row:focus-visible { padding-left: 1.2rem; outline: none; }
+.index__row:focus-visible .index__title { color: var(--accent); }
+.index__num {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.index__title {
+  font-family: var(--f-display);
+  font-size: var(--t-l);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--ink);
+  transition: color 0.4s var(--ease-soft);
+}
+.index__foundry {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.index__arrow {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--muted);
+  text-align: right;
+  transition: transform 0.4s var(--ease-soft), color 0.4s var(--ease-soft);
+}
+@media (hover: hover) {
+  .index__row:hover .index__arrow {
+    transform: translateX(8px);
+    color: var(--accent);
+  }
+}
+
+/* Floating preview card on desktop (the signature moment) */
+.preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 22vw;
+  min-width: 280px;
+  aspect-ratio: 4/5;
+  pointer-events: none;
+  translate: -50% -50%;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 5;
+  background: var(--ground);
+  border: 1px solid var(--line);
+  padding: clamp(1rem, 1.5vw, 1.5rem);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.5rem;
+  box-shadow: 0 1px 0 var(--line);
+}
+.preview__no {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.preview__name {
+  font-family: var(--f-display);
+  font-size: clamp(1.5rem, 2.5vw, 2.2rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--ink);
+  align-self: center;
+}
+.preview__note {
+  font-size: var(--t-s);
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* ----- Foundry list (providers) ----- */
+.foundries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 720px) {
+  .foundries { grid-template-columns: 1fr; }
+}
+.foundry {
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 2vw, 1.8rem);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.4rem 1rem;
+}
+.foundries .foundry:nth-child(2n) { border-left: 1px solid var(--line); }
+@media (max-width: 720px) {
+  .foundries .foundry:nth-child(2n) { border-left: none; }
+}
+.foundry__name {
+  font-family: var(--f-display);
+  font-size: var(--t-m);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.foundry__count {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.foundry__family,
+.foundry__note {
+  grid-column: 1 / -1;
+  font-size: var(--t-s);
+  color: var(--muted);
+}
+.foundry__family {
+  font-family: var(--f-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: var(--t-xs);
+  color: var(--accent);
+}
+
+/* ----- Footer ----- */
+.footer {
+  padding-block: var(--section-pad) var(--gutter);
+  border-top: 1px solid var(--line);
+}
+.footer__name {
+  font-family: var(--f-display);
+  font-size: var(--t-xl);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+  color: var(--ink);
+  margin: 0 0 0 -0.04em;
+  text-wrap: balance;
+}
+.footer__cols {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--gutter);
+  margin-top: clamp(3rem, 6vw, 5rem);
+}
+.footer__col { grid-column: span 3; }
+.footer__col:first-child { grid-column: 1 / span 6; }
+@media (max-width: 720px) {
+  .footer__col, .footer__col:first-child { grid-column: 1 / -1; }
+}
+.footer__label {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.8rem;
+}
+.footer__list { list-style: none; margin: 0; padding: 0; }
+.footer__list li { margin-bottom: 0.4rem; font-size: var(--t-s); }
+.footer__list a { color: var(--ink); }
+.footer__list a:hover, .footer__list a:focus-visible { color: var(--accent); }
+
+/* ----- Section header -----
+   Tightened: the head sits close to the section body, no excessive gap. */
+.section-head {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--gutter);
+  margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: baseline;
+}
+.section-head__label {
+  grid-column: 1 / span 3;
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.section-head__title {
+  grid-column: 4 / -1;
+  font-family: var(--f-display);
+  font-size: var(--t-xl);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* ----- Loader ----- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-loader);
+  background: var(--ground);
+  display: grid;
+  place-items: center;
+  font-family: var(--f-mono);
+}
+.loader__no {
+  font-family: var(--f-display);
+  font-size: clamp(4rem, 12vw, 12rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.loader__label {
+  position: absolute;
+  bottom: var(--gutter);
+  left: var(--gutter);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ----- Page transition curtain ----- */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-curtain);
+  pointer-events: none;
+  visibility: hidden;
+}
+.curtain__panel {
+  position: absolute;
+  inset: 0;
+  background: var(--curtain);
+  clip-path: circle(0% at 50% 50%);
+}
+
+/* ----- Reveal baseline -----
+   We do NOT pre-hide content in CSS. The engine's gsap.fromTo sets the start
+   state (opacity 0) and animates to 1; if JS fails, content stays visible.
+   The no-js rule below is a belt-and-suspenders for the unlikely case where
+   the inline script didn't run. */
+.split__mask { overflow: hidden; display: block; }
+.split__inner { display: block; }
+
+/* No-JS fallback: show everything */
+.no-js [data-reveal],
+.no-js [data-intro],
+.no-js [data-split] { opacity: 1 !important; transform: none !important; visibility: visible !important; }
+.no-js .loader { display: none !important; }
+
+/* Reduced motion: no transforms, content visible */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  [data-reveal], [data-intro], [data-split] {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+  .frame__tl, .frame__tr { translate: 0 !important; }
+  html.frame-away .frame__tl,
+  html.frame-away .frame__tr { translate: 0 !important; }
+  .loader { display: none !important; }
+}
+
+/* ----- Chat / Studio -----
+   The studio fits in the viewport: the corner frame's bottom row sits at
+   bottom: var(--gutter) and is ~1.5rem tall, so the studio's height is
+   100svh - 2*var(--gutter) - 1.5rem to leave clean breathing room. */
+.studio {
+  height: calc(100svh - 2 * var(--gutter) - 1.5rem);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding-top: clamp(4rem, 7vw, 6rem); /* corner frame + breathing room */
+  padding-bottom: 0;
+}
+.studio__head {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--gutter);
+  align-items: baseline;
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--line);
+}
+.studio__title {
+  font-family: var(--f-display);
+  font-size: var(--t-l);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  margin: 0;
+  color: var(--ink);
+}
+.studio__title small {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 400;
+  margin-left: 0.6em;
+}
+.studio__model {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--accent);
+  text-align: right;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.studio__body {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--gutter);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  /* Critical: allow this grid item to shrink below its content's natural
+     size, so the picker's max-height: 100% can resolve to a real height. */
+  min-height: 0;
+  overflow: hidden;
+}
+@media (max-width: 900px) {
+  .studio__body { grid-template-columns: 1fr; }
+  .studio__picker { display: none; }
+  .studio__picker.is-open { display: block; position: fixed; inset: 0; background: var(--ground); z-index: 90; padding: var(--gutter); overflow: auto; }
+}
+.studio__picker {
+  border-right: 1px solid var(--line);
+  padding-right: var(--gutter);
+  /* The picker fills the studio body's height and scrolls internally,
+     so the composer is never pushed off by a long model list. */
+  max-height: 100%;
+  overflow-y: auto;
+  min-height: 0;
+}
+.studio__picker-head {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 1rem;
+}
+.studio__picker-list { list-style: none; margin: 0; padding: 0; }
+.studio__picker-item {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  transition: padding-left 0.4s var(--ease-soft);
+}
+.studio__picker-item:hover,
+.studio__picker-item:focus-visible,
+.studio__picker-item[aria-current='true'] {
+  padding-left: 0.6rem;
+  outline: none;
+}
+.studio__picker-item[aria-current='true'] .studio__picker-name { color: var(--accent); }
+.studio__picker-name {
+  font-family: var(--f-display);
+  font-size: var(--t-s);
+  font-weight: 500;
+  color: var(--ink);
+}
+.studio__picker-foundry {
+  font-family: var(--f-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.studio__proof {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--gutter);
+  min-height: 0; /* allow grid item to shrink in the studio body grid */
+}
+.studio__log {
+  border: 1px solid var(--line);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  overflow-y: auto;
+  /* The log fills its grid row and scrolls internally. */
+  max-height: 100%;
+  min-height: 0;
+  background: var(--ground);
+}
+.studio__msg {
+  margin-bottom: 1.2rem;
+  font-size: var(--t-body);
+  line-height: 1.55;
+  color: var(--ink);
+  max-width: 38rem;
+}
+.studio__msg .role {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.studio__msg--user .role { color: var(--muted); }
+.studio__msg--assistant .role { color: var(--accent); }
+.studio__msg--error {
+  color: var(--accent);
+  font-family: var(--f-mono);
+  font-size: var(--t-s);
+  border-left: 2px solid var(--accent);
+  padding-left: 0.8rem;
+}
+.studio__empty {
+  color: var(--muted);
+  font-size: var(--t-m);
+  font-family: var(--f-display);
+  font-style: italic;
+  text-align: center;
+  /* Center vertically and horizontally within the log. */
+  margin: auto;
+  padding: 2rem 1rem;
+  max-width: 28rem;
+}
+.studio__composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--gutter);
+  align-items: end;
+  border: 1px solid var(--line);
+  padding: clamp(0.8rem, 1.5vw, 1.2rem);
+  background: var(--ground);
+}
+.studio__input {
+  width: 100%;
+  min-height: 3rem;
+  max-height: 12rem;
+  resize: vertical;
+  font-family: var(--f-body);
+  font-size: var(--t-body);
+  line-height: 1.45;
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.studio__send {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.9em 1.4em;
+  background: var(--ink);
+  color: var(--ground);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.4s var(--ease-soft);
+}
+.studio__send .btn__fill { background: var(--accent); }
+.studio__send:disabled { opacity: 0.4; cursor: not-allowed; }
+.studio__send:not(:disabled):hover .btn__fill { clip-path: circle(150% at 50% 50%); }
+.studio__send:not(:disabled):hover { color: var(--ground); }
+
+/* Mobile picker toggle */
+.studio__picker-toggle {
+  display: none;
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.6em 1em;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: var(--ground);
+}
+@media (max-width: 900px) {
+  .studio__picker-toggle { display: inline-flex; align-items: center; gap: 0.6em; }
+}
+
+/* ----- Catalog grid (full specimen book) ----- */
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 900px) { .catalog { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .catalog { grid-template-columns: 1fr; } }
+.specimen-card {
+  padding: clamp(1rem, 2vw, 1.6rem);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.8rem;
+  min-height: 200px;
+  background: var(--ground);
+  cursor: pointer;
+  transition: background 0.4s var(--ease-soft);
+}
+@media (hover: hover) {
+  .specimen-card:hover { background: #efeae0; }
+  .specimen-card:hover .specimen-card__name { color: var(--accent); }
+}
+.specimen-card__no {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.specimen-card__name {
+  font-family: var(--f-display);
+  font-size: var(--t-m);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--ink);
+  transition: color 0.4s var(--ease-soft);
+  word-break: break-word;
+}
+.specimen-card__foundry {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ----- 404 ----- */
+.not-found {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: var(--gutter);
+}
+.not-found__slot {
+  border: 1px solid var(--line);
+  padding: clamp(2rem, 5vw, 4rem) clamp(2rem, 5vw, 4rem);
+  text-align: center;
+  max-width: 32rem;
+}
+.not-found__no {
+  font-family: var(--f-mono);
+  font-size: var(--t-xs);
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: line-through;
+  margin-bottom: 1rem;
+}
+.not-found__title {
+  font-family: var(--f-display);
+  font-size: var(--t-xl);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--ink);
+  margin: 0 0 0 -0.04em;
+  text-wrap: balance;
+}
+.not-found__body {
+  margin-top: 1.5rem;
+  font-size: var(--t-m);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.not-found__cta { margin-top: 2rem; }
+
+/* ----- Inline link in body text (underline rises to a band) ----- */
+.link {
+  position: relative;
+  background: linear-gradient(var(--accent) 0 0) left bottom / 100% 1px no-repeat;
+  color: var(--ink);
+  transition: background-size 0.4s var(--ease-soft);
+}
+@media (hover: hover) {
+  .link:hover { background-size: 100% 0.4em; color: var(--ground); }
+}
+.link:focus-visible { background-size: 100% 0.4em; color: var(--ground); }
+
+/* ----- About page ----- */
+.prose {
+  max-width: 38rem;
+  font-size: var(--t-body);
+  line-height: 1.65;
+  color: var(--ink);
+}
+.prose p { margin: 0 0 1.2rem; }
+.prose h2 {
+  font-family: var(--f-display);
+  font-size: var(--t-l);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  margin: 2.5rem 0 1rem;
+  color: var(--ink);
+}
+.prose ul { padding-left: 1.2rem; }
+.prose li { margin-bottom: 0.4rem; }

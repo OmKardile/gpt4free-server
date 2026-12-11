@@ -1,0 +1,51 @@
+
+> web2@0.1.0 dev
+> next dev -p 3000 -H 0.0.0.0
+
+▲ Next.js 16.5.1 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+✓ Ready in 235ms
+✓ Running next.config.ts took 38ms
+
+ GET /v1/models 404 in 522ms (next.js: 500ms, application-code: 22ms)
+ GET /v1/models 200 in 24ms (next.js: 6ms, application-code: 18ms)
+ POST /v1/chat/completions 200 in 5.8s (next.js: 0.8ms, application-code: 5.8s)
+ GET / 200 in 267ms (next.js: 104ms, application-code: 163ms)
+ GET / 200 in 72ms (next.js: 2.0ms, application-code: 70ms)
+⚠ Blocked cross-origin request to Next.js dev resource /_next/hmr from "127.0.0.1".
+Cross-origin access to Next.js dev resources is blocked by default for safety.
+
+To allow this host in development, add it to "allowedDevOrigins" in next.config.js and restart the dev server:
+
+// next.config.js
+module.exports = {
+  allowedDevOrigins: ['127.0.0.1'],
+}
+
+Read more: https://nextjs.org/docs/app/api-reference/config/next-config-js/allowedDevOrigins
+ GET / 200 in 41ms (next.js: 1.5ms, application-code: 40ms)
+ GET / 200 in 84ms (next.js: 1.0ms, application-code: 83ms)
+ GET /chat 200 in 48ms (next.js: 5ms, application-code: 42ms)
+ GET /models 200 in 39ms (next.js: 6ms, application-code: 33ms)
+ GET /about 200 in 39ms (next.js: 6ms, application-code: 33ms)
+ GET /no-such 404 in 42ms (next.js: 19ms, application-code: 23ms)
+ GET / 200 in 35ms (next.js: 1.1ms, application-code: 34ms)
+ GET / 200 in 39ms (next.js: 0.8ms, application-code: 38ms)
+ GET / 200 in 43ms (next.js: 1.4ms, application-code: 42ms)
+ GET / 200 in 40ms (next.js: 0.8ms, application-code: 39ms)
+ GET / 200 in 42ms (next.js: 0.9ms, application-code: 41ms)
+ GET /chat 200 in 31ms (next.js: 1.9ms, application-code: 29ms)
+ GET /models 200 in 29ms (next.js: 1.8ms, application-code: 27ms)
+ GET /about 200 in 36ms (next.js: 1.9ms, application-code: 34ms)
+ GET /no-such 404 in 34ms (next.js: 11ms, application-code: 23ms)
+ GET / 200 in 41ms (next.js: 0.9ms, application-code: 40ms)
+ GET / 200 in 34ms (next.js: 0.9ms, application-code: 33ms)
+⚠ Found a change in next.config.ts. Restarting the server to apply the changes...
+▲ Next.js 16.5.1 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+✓ Ready in 197ms
+✓ Running next.config.ts took 36ms
+
+[?25h

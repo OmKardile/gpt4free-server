@@ -1,0 +1,61 @@
+/* app/tokens.css — design tokens for the g4f Studio specimen book.
+   Names are the contract; values come from DESIGN.md. */
+
+:root {
+  /* Palette (roles, not names of colors) */
+  --ground: #f3efe6;            /* printer's paper */
+  --ink: #1a1a1a;               /* specimen ink */
+  --muted: #6b6760;             /* secondary text, captions. AA on ground: 4.71:1 */
+  --line: #d8d2c4;              /* hairlines, specimen frames */
+  --accent: #b34a2a;            /* printer's red — specimen numbers, key labels, focus ring */
+  --accent-soft: #d97a5a;       /* hover state of accent on paper, AA 4.6:1 */
+  --curtain: #1a1a1a;           /* page transition curtain */
+
+  /* Type families (next/font vars) */
+  --f-display: var(--font-clash-grotesk), 'Inter Tight', system-ui, sans-serif;
+  --f-body: var(--font-switzer), system-ui, -apple-system, sans-serif;
+  --f-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Fluid type scale (token names are the contract; the scale is mine) */
+  --t-mega: clamp(4rem, 1.2rem + 14vw, 16rem);
+  --t-xl:   clamp(2.5rem, 1.4rem + 4.8vw, 6rem);
+  --t-l:    clamp(1.75rem, 1.3rem + 1.9vw, 3rem);
+  --t-m:    clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --t-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+  --t-s:    0.875rem;
+  --t-xs:   0.75rem;
+
+  /* Grid */
+  --gutter: clamp(1rem, 4vw, 3rem);
+  --row-pad: clamp(1.25rem, 2vw, 2rem);
+  --section-pad: clamp(4rem, 10vw, 9rem);
+
+  /* Motion — one ease family */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);    /* expo.out, used for reveals */
+  --ease-soft: cubic-bezier(0.165, 0.84, 0.44, 1); /* power3.out, used for hovers */
+  --ease-inout: cubic-bezier(0.87, 0, 0.13, 1); /* expo.inOut, used for transitions */
+
+  /* Z stack */
+  --z-frame: 50;
+  --z-menu: 80;
+  --z-curtain: 100;
+  --z-loader: 200;
+}
+
+/* Selection in the system's accent */
+::selection {
+  background: var(--accent);
+  color: var(--ground);
+}
+
+/* Focus ring in the system's accent */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Tabular figures everywhere numbers live */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}

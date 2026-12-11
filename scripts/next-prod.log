@@ -1,0 +1,9 @@
+
+> web2@0.1.0 start
+> next start -p 3000 -H 0.0.0.0
+
+▲ Next.js 16.5.1
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+✓ Ready in 118ms
+✓ Running next.config.ts took 26ms
