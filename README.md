@@ -22,16 +22,16 @@ any OpenAI-compatible client can target.
 > per day). Latest snapshot is shown below.
 
 <!-- STATUS:BEGIN -->
-2026-12-16 08:01:04 UTC | server: up (pid 1095, elapsed 00:09) | port: 8080
+2026-12-17 00:01:10 UTC | server: up (pid 1095, elapsed 00:09) | port: 8080
 
 | Metric                | Value                                       |
 | --------------------- | ------------------------------------------- |
 | Server process        | up (pid 1095, elapsed 00:09)                                |
 | Port                  | 8080                                       |
-| Models available      | 193                               |
+| Models available      | 195                               |
 | Chat endpoint         | ok                                |
 | Active provider       | Gemini                              |
-| Last chat latency     | 11.48s                            |
+| Last chat latency     | 3.94s                            |
 | Last chat response    | `pong`                            |
 | Providers installed   | 99                            |
 | Status check schedule | every 8 hours (cron)                     |
