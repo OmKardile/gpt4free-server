@@ -433,3 +433,13 @@ Waiting for /v1/models ......... OK (after 7s)
 To https://github.com/OmKardile/gpt4free-server.git
    eb3f601..f6b8e83  main -> main
 [2026-12-29 00:01:09 UTC] Done.
+[2026-12-29 08:00:53 UTC] Server not responding — starting it...
+Starting g4f API server on 0.0.0.0:8080 ...
+  default provider: DuckDuckGo
+Started (pid 1270). Logs: /home/z/my-project/scripts/g4f.log
+Waiting for /v1/models ........ OK (after 6s)
+[2026-12-29 08:01:06 UTC] Updating README status section...
+[2026-12-29 08:01:06 UTC] Committing + pushing to GitHub...
+To https://github.com/OmKardile/gpt4free-server.git
+   f6b8e83..8bbdff0  main -> main
+[2026-12-29 08:01:09 UTC] Done.
